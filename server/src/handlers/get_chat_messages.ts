@@ -1,8 +1,19 @@
+import { db } from '../db';
+import { chatMessagesTable } from '../db/schema';
 import { type ChatMessage } from '../schema';
+import { asc } from 'drizzle-orm';
 
 export const getChatMessages = async (): Promise<ChatMessage[]> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching all chat messages from the database ordered by creation time.
-    // This will be used to display the chat history to users.
-    return [];
+  try {
+    // Fetch all chat messages ordered by creation time (oldest first)
+    const results = await db.select()
+      .from(chatMessagesTable)
+      .orderBy(asc(chatMessagesTable.created_at))
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch chat messages:', error);
+    throw error;
+  }
 };
